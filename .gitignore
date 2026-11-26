@@ -2,3 +2,7 @@
 prodotti-iniziali.json
 firestore.rules
 *.csv
+# Script ferie con le email del personale
+backup-drive/Ferie.gs
+# Script lettura bolle: contiene le email dei soci
+lettura-bolle/

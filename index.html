@@ -199,6 +199,39 @@ main .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .merge p{margin:0;font-size:.85rem;color:var(--muted)}
 .merge .row2{display:flex;flex-wrap:wrap;gap:8px}
 .merge .btn{flex:1 1 140px;font-size:.85rem;padding:10px}
+/* --- lettura bolla --- */
+#scan{position:fixed;z-index:6;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:.95rem;padding:14px 18px 14px 16px;border:0;border-radius:999px;background:var(--band);color:var(--band-fg);box-shadow:0 8px 22px -8px rgba(0,0,0,.45);cursor:pointer}
+#scan svg{width:20px;height:20px}
+#scan:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.shot{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);text-align:center;padding:4px}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick label.btn{flex:1 1 140px;text-align:center}
+.scan-wait{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 8px;color:var(--muted)}
+.scan-wait .spinner{border-color:var(--line);border-top-color:var(--accent)}
+.doc-head{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;color:var(--muted);margin-bottom:12px}
+.doc-head b{color:var(--fg)}
+.sec{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sec > .lbl{display:flex;justify-content:space-between}
+.line{display:flex;flex-direction:column;gap:6px;background:var(--bg);border-radius:12px;padding:10px 12px;border-left:4px solid var(--line)}
+.line.chg{border-left-color:var(--accent)}
+.line.new{border-left-color:var(--good)}
+.line.chk{border-left-color:var(--bad)}
+.line .top2{display:flex;gap:10px;align-items:flex-start}
+.line .top2 input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.line .desc{flex:1;min-width:0;font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.line .info{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.line .pr{font-variant-numeric:tabular-nums;font-size:.9rem}
+.line .pr .up{color:var(--bad);font-weight:700}
+.line .pr .down{color:var(--good);font-weight:700}
+.line select{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.same{font-size:.85rem;color:var(--muted)}
+.same summary{cursor:pointer;font-weight:600}
+.same ul{padding-left:18px;margin:6px 0 0;display:flex;flex-direction:column;gap:2px}
+.storico{display:flex;flex-direction:column;gap:4px;margin-top:16px;font-size:.85rem}
+.storico div{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -234,6 +267,39 @@ main .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     <div class="empty" id="empty" hidden></div>
   </div>
 </main>
+
+<button id="scan" type="button" hidden aria-label="Leggi una bolla con la fotocamera">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+  Bolla
+</button>
+
+<div class="sheet" id="scanSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="s-title">
+    <div class="grab"></div>
+    <h2 id="s-title">Leggi una bolla</h2>
+    <div class="sub" id="s-sub">Fotografa la bolla (anche più pagine) o scegli un PDF: ti dico cosa è cambiato rispetto al catalogo.</div>
+    <div id="s-step1">
+      <div class="pick">
+        <label class="btn primary" for="s-cam">Scatta foto</label>
+        <label class="btn" for="s-file">Scegli foto o PDF</label>
+      </div>
+      <input id="s-cam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="s-file" type="file" accept="image/*,application/pdf" multiple hidden>
+      <div class="shots" id="s-shots" style="margin-top:12px"></div>
+      <div class="err" id="s-err" hidden style="margin-top:12px"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="s-close">Chiudi</button>
+        <button class="btn primary" type="button" id="s-go" disabled>Analizza bolla</button>
+      </div>
+    </div>
+    <div class="scan-wait" id="s-wait" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <strong>Claude sta leggendo la bolla…</strong>
+      <span id="s-time">Di solito ci vogliono 20-60 secondi.</span>
+    </div>
+    <div id="s-res" hidden></div>
+  </div>
+</div>
 
 <button id="add" type="button" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -567,7 +633,8 @@ function openDetail(p){
       ${p.net!=null?`<div class="net"><div class="lbl">Netto scontato</div><div class="val">${eur(p.net)}${um}</div></div>`:''}
     </div>
     <dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
-    ${offersHtml(p)}`;
+    ${offersHtml(p)}
+    ${(p.storico||[]).length ? `<div class="storico"><span class="lbl">Storico prezzi</span>${[...p.storico].reverse().map(s => `<div><span>${new Date(s.d).toLocaleDateString('it-IT')} · ${esc(s.fonte||'')}</span><span>prima ${eur(s.p)}${s.s1?` −${pct(s.s1)}`:''}</span></div>`).join('')}</div>` : ''}`;
   $('edit').hidden = !canWrite;
   $('compare').hidden = !canWrite;
   const fx = $('d-fix'); if(fx) fx.onclick = () => { $('sheet').hidden=true; openFix(p); };
@@ -631,6 +698,8 @@ $('form').addEventListener('submit', async e => {
   const code = editing ? editing.c : nextCode();
   o.c = code; o.agg = new Date().toISOString();
   if(editing && editing.offerte && editing.offerte.length) o.offerte = editing.offerte;
+  if(editing) o.storico = conStorico(editing, o, 'modifica');
+  if(!o.storico || !o.storico.length) delete o.storico;
   F('save').disabled=true; F('save').textContent='Salvataggio…';
   try{
     await col.doc(code).set(o);
@@ -871,6 +940,187 @@ function renderMerges(){
   });
 }
 
+/* ---------- storico prezzi ---------- */
+// Se il prezzo cambia, salva quello vecchio (con la data del cambio). Tiene gli ultimi 30.
+function conStorico(old, nuovo, fonte){
+  const st = [...(old.storico||[])];
+  const diff = (a,b) => Math.abs((a||0)-(b||0)) > 1e-6;
+  if(old.p!=null && (diff(old.p, nuovo.p) || diff(old.s1, nuovo.s1) || diff(old.s2, nuovo.s2))){
+    const e = { d: new Date().toISOString(), p: old.p, fonte }; if(old.s1) e.s1 = old.s1; if(old.s2) e.s2 = old.s2; if(old.f) e.f = old.f;
+    st.push(e);
+  }
+  return st.slice(-30);
+}
+
+/* ---------- lettura bolla con Claude ---------- */
+let BOLLA_URL = '';
+const S_ = id => $('s-'+id);
+let shots = [], scanRes = null, scanTimer = null;
+$('scan').onclick = () => openScan();
+S_('close').onclick = closeSheets;
+function openScan(){
+  shots = []; scanRes = null;
+  S_('step1').hidden = false; S_('wait').hidden = true; S_('res').hidden = true; S_('err').hidden = true;
+  S_('title').textContent = 'Leggi una bolla';
+  S_('sub').hidden = false;
+  if(!BOLLA_URL){ S_('err').hidden = false; S_('err').textContent = 'La lettura delle bolle non è ancora collegata a Claude: manca l\'indirizzo dello script Google.'; }
+  drawShots(); openSheet('scanSheet', S_('close'));
+}
+async function toPayload(file){
+  if(file.type === 'application/pdf'){
+    if(file.size > 8e6) throw new Error('Il PDF è troppo grande (massimo 8 MB).');
+    const b64 = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(file); });
+    return { media_type: 'application/pdf', data: b64, name: file.name };
+  }
+  // foto: ridimensiono a 2000 px sul lato lungo, così l'invio è veloce e la lettura resta nitida
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('Non riesco ad aprire questa foto.')); i.src = url; });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const durl = c.toDataURL('image/jpeg', 0.85);
+    return { media_type: 'image/jpeg', data: durl.split(',')[1], thumb: durl };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(list){
+  S_('err').hidden = true;
+  for(const f of list){
+    if(shots.length >= 6){ S_('err').hidden = false; S_('err').textContent = 'Massimo 6 pagine per volta.'; break; }
+    try{ shots.push(await toPayload(f)); }
+    catch(e){ S_('err').hidden = false; S_('err').textContent = e.message; }
+  }
+  drawShots();
+}
+S_('cam').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+S_('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+function drawShots(){
+  S_('shots').innerHTML = shots.map((s,i) => `<div class="shot">${s.thumb ? `<img src="${s.thumb}" alt="Pagina ${i+1}">` : `PDF<br>${esc(s.name||'')}`}<button type="button" data-i="${i}" aria-label="Togli pagina ${i+1}">×</button></div>`).join('');
+  S_('shots').querySelectorAll('button').forEach(b => b.onclick = () => { shots.splice(+b.dataset.i, 1); drawShots(); });
+  S_('go').disabled = !shots.length || !BOLLA_URL;
+  S_('go').textContent = shots.length > 1 ? `Analizza ${shots.length} pagine` : 'Analizza bolla';
+}
+const catalogoTesto = () => P.map(p => [p.c, p.n, p.f||'', p.u||'', p.q??'', p.um||'', p.p??'', p.iva??''].join(' | ')).join('\n');
+S_('go').onclick = async () => {
+  if(!shots.length || !BOLLA_URL) return;
+  S_('step1').hidden = true; S_('wait').hidden = false; S_('sub').hidden = true;
+  const t0 = Date.now();
+  scanTimer = setInterval(() => { const s = Math.round((Date.now()-t0)/1000); S_('time').textContent = `${s} secondi… di solito 20-60.`; }, 1000);
+  try{
+    const idToken = await fb.auth.currentUser.getIdToken();
+    const r = await fetch(BOLLA_URL, { method: 'POST', body: JSON.stringify({ idToken, catalogo: catalogoTesto(), file: shots.map(s => ({ media_type: s.media_type, data: s.data })) }) });
+    const d = await r.json();
+    if(d.errore) throw new Error(d.messaggio || 'Lettura non riuscita.');
+    scanRes = prepara(d); drawResult();
+  }catch(e){
+    S_('wait').hidden = true; S_('step1').hidden = false; S_('sub').hidden = false;
+    S_('err').hidden = false;
+    S_('err').textContent = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Non riesco a raggiungere il servizio: controlla la connessione e riprova.' : e.message;
+  }finally{ clearInterval(scanTimer); }
+};
+// Calcola per ogni riga cosa fare: prezzo cambiato, invariato, nuovo prodotto, da verificare
+function prepara(d){
+  d.righe = (d.righe||[]).map((r,i) => ({ ...r, i, code: r.codice_catalogo && P.some(p => p.c===r.codice_catalogo) ? r.codice_catalogo : null }));
+  d.righe.forEach(r => { valuta(r); r.on = r.stato==='chg' ? r.corrispondenza==='certa' : r.stato==='new'; });
+  return d;
+}
+function valuta(r){
+  const p = r.code ? P.find(x => x.c===r.code) : null;
+  r.prod = p;
+  if(!p){ r.stato = 'new'; return; }
+  const np = r.prezzo_unita_catalogo;
+  if(np==null){ r.stato = r.prezzo_unitario==null ? 'same' : 'chk'; r.why = r.prezzo_unitario==null ? '' : 'Prezzo non confrontabile con il catalogo (unità diversa).'; return; }
+  const s1 = r.sconto1!=null ? r6(r.sconto1/100) : null, s2 = r.sconto2!=null ? r6(r.sconto2/100) : null;
+  const diff = (p.p==null || Math.abs(np - p.p) >= 0.005) || (s1!=null && Math.abs(s1-(p.s1||0))>1e-4) || (s2!=null && Math.abs(s2-(p.s2||0))>1e-4);
+  r.stato = diff ? 'chg' : 'same';
+  if(diff && r.corrispondenza!=='certa') r.why = 'Abbinamento da controllare' + (r.nota ? ': ' + r.nota : '.');
+}
+function nuovoPrezzo(r){
+  const p = r.prod;
+  const s1 = r.sconto1!=null ? r.sconto1 : (p.s1 ? p.s1*100 : null);
+  const s2 = r.sconto2!=null ? r.sconto2 : (p.s2 ? p.s2*100 : null);
+  const iva = r.iva!=null ? r.iva : p.iva;
+  return { f: p.f, u: p.u, q: p.q, um: p.um, p: r.prezzo_unita_catalogo, iva, s1, s2 };
+}
+function drawResult(){
+  const d = scanRes, box = S_('res');
+  S_('wait').hidden = true; S_('step1').hidden = true; S_('sub').hidden = true; box.hidden = false;
+  S_('title').textContent = 'Risultato bolla';
+  const opts = sel => `<option value="">— Nuovo prodotto (non è nel catalogo) —</option>` + [...P].sort((a,b)=>a.n.localeCompare(b.n,'it')).map(p => `<option value="${esc(p.c)}"${p.c===sel?' selected':''}>${esc(p.n)} · ${esc(p.f||'')}</option>`).join('');
+  const line = r => {
+    const p = r.prod;
+    let pr = '';
+    if(r.stato==='chg'){
+      const pc = p.p ? (r.prezzo_unita_catalogo - p.p)/p.p*100 : null;
+      pr = `<div class="pr">${eur(p.p)} → <b>${eur(r.prezzo_unita_catalogo)}</b>${p.u?` / ${esc(p.u)}`:''} ${pc!=null&&Math.abs(pc)>=0.05?`<span class="${pc>0?'up':'down'}">${pc>0?'+':'−'}${Math.abs(pc).toLocaleString('it-IT',{maximumFractionDigits:1})}%</span>`:''}${r.sconto1!=null?` · sconto ${r.sconto1}%`:''}${r.sconto2!=null?` + ${r.sconto2}%`:''}</div>`;
+    } else if(r.stato==='new'){
+      pr = `<div class="pr">${r.prezzo_unitario!=null ? eur(r.prezzo_unitario) + (r.unita?` / ${esc(r.unita)}`:'') : 'prezzo non indicato'}${r.iva!=null?` · IVA ${r.iva}%`:''}</div>`;
+    }
+    const can = r.stato==='chg' || r.stato==='new';
+    return `<div class="line ${r.stato==='chg'?(r.why?'chk':'chg'):r.stato==='new'?'new':'chk'}">
+      <div class="top2">${can && canWrite ? `<input type="checkbox" data-on="${r.i}" ${r.on?'checked':''} aria-label="Applica questa riga">` : ''}<span class="desc">${esc(r.descrizione)}</span></div>
+      <div class="info">${[r.quantita!=null?`${r.quantita.toLocaleString('it-IT')} ${esc(r.unita||'')}`:'', p?`Catalogo: ${esc(p.n)} (${esc(p.c)})`:''].filter(Boolean).join(' · ')}</div>
+      ${pr}${r.why?`<div class="info" style="color:var(--bad)">${esc(r.why)}</div>`:''}
+      <select data-sel="${r.i}" aria-label="Prodotto del catalogo">${opts(r.code)}</select>
+    </div>`;
+  };
+  const g = k => d.righe.filter(r => r.stato===k);
+  const chg = g('chg'), nw = g('new'), chk = g('chk'), same = g('same');
+  const nOn = d.righe.filter(r => r.on && (r.stato==='chg'||r.stato==='new')).length;
+  box.innerHTML = `
+    <div class="doc-head">${d.fornitore?`<span>Fornitore: <b>${esc(d.fornitore)}</b></span>`:''}${d.numero_documento?`<span>N. <b>${esc(d.numero_documento)}</b></span>`:''}${d.data_documento?`<span>del <b>${esc(d.data_documento)}</b></span>`:''}<span><b>${d.righe.length}</b> righe lette</span></div>
+    ${(d.avvisi||[]).length ? `<div class="warn">${d.avvisi.map(esc).join('<br>')}</div>` : ''}
+    ${!d.prezzi_presenti ? '<div class="warn" style="margin-top:8px">Questo documento non riporta i prezzi: posso solo segnalarti i prodotti nuovi.</div>' : ''}
+    ${chg.length ? `<div class="sec"><span class="lbl">Prezzi cambiati <span>${chg.length}</span></span>${chg.map(line).join('')}</div>` : ''}
+    ${nw.length ? `<div class="sec"><span class="lbl">Nuovi prodotti <span>${nw.length}</span></span>${nw.map(line).join('')}</div>` : ''}
+    ${chk.length ? `<div class="sec"><span class="lbl">Da controllare <span>${chk.length}</span></span>${chk.map(line).join('')}</div>` : ''}
+    ${same.length ? `<details class="same sec"><summary>${same.length} ${same.length===1?'prodotto invariato':'prodotti invariati'}</summary><ul>${same.map(r => `<li>${esc(r.prod ? r.prod.n : r.descrizione)}</li>`).join('')}</ul></details>` : ''}
+    ${!chg.length && !nw.length && !chk.length ? '<div class="empty" style="padding:24px 8px"><strong>Tutto in ordine</strong>Prezzi e prodotti della bolla corrispondono al catalogo.</div>' : ''}
+    <div class="err" id="s-err2" hidden style="margin-top:12px"></div>
+    <div class="actions">
+      <button class="btn" type="button" id="s-close2">Chiudi</button>
+      ${canWrite && (chg.length || nw.length) ? `<button class="btn primary" type="button" id="s-apply" ${nOn?'':'disabled'}>Applica ${nOn} ${nOn===1?'modifica':'modifiche'}</button>` : ''}
+    </div>`;
+  box.querySelectorAll('[data-on]').forEach(c => c.onchange = () => { d.righe[+c.dataset.on].on = c.checked; drawResult(); });
+  box.querySelectorAll('[data-sel]').forEach(s => s.onchange = () => { const r = d.righe[+s.dataset.sel]; r.code = s.value || null; r.corrispondenza = s.value ? 'certa' : 'nessuna'; r.why = ''; valuta(r); r.on = r.stato==='chg' || r.stato==='new'; drawResult(); });
+  $('s-close2').onclick = closeSheets;
+  const ap = $('s-apply'); if(ap) ap.onclick = applica;
+}
+async function applica(){
+  const d = scanRes, btn = $('s-apply');
+  const fonte = 'bolla' + (d.numero_documento ? ' n. ' + d.numero_documento : '') + (d.fornitore ? ' ' + d.fornitore : '');
+  const now = new Date().toISOString();
+  const docs = [];
+  let next = parseInt(nextCode().slice(1), 10);
+  d.righe.filter(r => r.on).forEach(r => {
+    if(r.stato==='chg' && r.prod){
+      const p = r.prod, np = cleanDoc(p);
+      PRICE_KEYS.forEach(k => { if(!['f','u','q','um'].includes(k)) delete np[k]; });
+      Object.assign(np, priced(nuovoPrezzo(r)), { agg: now });
+      np.storico = conStorico(p, np, fonte);
+      docs.push(np);
+    } else if(r.stato==='new'){
+      const c = 'P' + String(next++).padStart(4,'0');
+      const np = { c, n: r.descrizione, k: 'Senza categoria', agg: now, note: 'Aggiunto da ' + fonte,
+        ...priced({ f: d.fornitore || '', u: r.unita || '', q: 1, um: '', p: r.prezzo_unitario ?? undefined, iva: r.iva ?? undefined,
+          s1: r.sconto1 ?? undefined, s2: r.sconto2 ?? undefined }) };
+      docs.push(np);
+    }
+  });
+  if(!docs.length) return;
+  btn.disabled = true; btn.textContent = 'Salvataggio…';
+  try{
+    const { S, db, ref } = fb; const b = S.writeBatch(db);
+    docs.forEach(o => b.set(S.doc(ref, o.c), o));
+    const w = b.commit(); if(navigator.onLine) await w;
+    const nc = d.righe.filter(r => r.on && r.stato==='chg').length, nn = d.righe.filter(r => r.on && r.stato==='new').length;
+    closeSheets(); toast([nc ? `${nc} prezzi aggiornati` : '', nn ? `${nn} prodotti aggiunti` : ''].filter(Boolean).join(', '));
+  }catch(e){
+    btn.disabled = false; btn.textContent = 'Riprova';
+    $('s-err2').hidden = false; $('s-err2').textContent = e && e.code==='permission-denied' ? 'Non hai i permessi per modificare il catalogo.' : 'Salvataggio non riuscito. Controlla la connessione e riprova.';
+  }
+}
+
 function setData(docs){
   P = docs.map(d => { const p = {...d}; p.net = p.pf ?? p.ps ?? null; p._s = norm([p.n,p.c,p.f,p.k,...(p.offerte||[]).map(o=>o.f)].join(' '));
     const A = p.net ?? p.cu, bo = (p.offerte||[]).map(netOf).filter(v => v!=null);
@@ -989,6 +1239,7 @@ render();
 gate('loading');
 (async () => {
   const { firebaseConfig } = await import('./firebase-config.js');
+  try{ BOLLA_URL = (await import('./bolla-config.js')).BOLLA_URL || ''; }catch(e){ BOLLA_URL = ''; }
   const [{ initializeApp }, A, S] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-auth.js`),
@@ -1007,12 +1258,12 @@ gate('loading');
   A.onAuthStateChanged(auth, user => {
     if(unsub){ unsub(); unsub = null; }
     closeSheets(); showImport(false);
-    if(!user){ loaded = false; canWrite = false; P = []; $('add').hidden = true; gate('login'); return; }
+    if(!user){ loaded = false; canWrite = false; P = []; $('add').hidden = true; $('scan').hidden = true; gate('login'); return; }
     $('acct').textContent = (user.displayName || user.email || '?').trim().charAt(0).toUpperCase();
     $('m-email').textContent = user.email || '';
     gate('loading', 'Carico i prodotti…');
     unsub = S.onSnapshot(ref, { includeMetadataChanges: false }, snap => {
-      gate(null); loaded = true; canWrite = true; $('add').hidden = false;
+      gate(null); loaded = true; canWrite = true; $('add').hidden = false; $('scan').hidden = false;
       setData(snap.docs.map(d => d.data()));
       showImport(snap.empty && !snap.metadata.fromCache);
       backupHint();
