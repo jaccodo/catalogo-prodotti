@@ -255,6 +255,13 @@ main .wrap{padding-top:8px}
 #add{font-size:.88rem;padding:11px 16px 11px 13px}
 .dentro header .top{display:none}
 .dentro header .wrap{padding-block:8px}
+/* Dentro il gestionale Cactus Cafe (?dentro): stessi colori di testata del gestionale e nessuna schermata
+   d'apertura col nome dell'app, così sembra una sezione del gestionale e non un'altra app. */
+:root.dentro{--band:#1c2230;--band-fg:#f3f5f9;--band-muted:#9aa3b5}
+@media (prefers-color-scheme: dark){:root.dentro{--band:#161a22;--band-fg:#eef1f6;--band-muted:#8e97a8}}
+.dentro .gate,.dentro #gate{background:var(--bg);color:var(--muted)}
+.dentro .gate h2,.dentro .gate-card h1{display:none}
+.dentro body::before{background:var(--bg)}
 </style>
 <script>
 /* Aperta dentro il gestionale Cactus Cafe (?dentro): l'intestazione dell'app non serve, c'è quella del gestionale. */
